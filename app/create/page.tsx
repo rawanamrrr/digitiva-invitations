@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { countries } from "@/utils/countries"
+import { Textarea } from "@/components/ui/textarea"
 import {
   Select,
   SelectContent,
@@ -217,6 +218,7 @@ function CreateInvitationContent() {
     venue: "",
     email: "",
     whatsapp: "",
+    notes: "",
     countryCode: "+20",
     templateId: searchParams.get("template") || "",
   })
@@ -532,6 +534,7 @@ function CreateInvitationContent() {
         backgroundImage: bgImageUrl,
         smallInvitationImage: smallImageUrl,
         personalImages: personalImageUrls,
+        notes: form.notes,
         colorPaletteText,
         colorPaletteImage: colorPaletteImageUrl,
         orderCurrency: currency,
@@ -1748,6 +1751,19 @@ function CreateInvitationContent() {
                   {t("create.err.sectionsFix")}
                 </p>
               )}
+            </div>
+
+            <div className="pt-4 border-t border-border space-y-4">
+              <div className="text-sm font-semibold text-primary uppercase tracking-wider">{t("create.label.additionalNotes")}</div>
+              <div className="space-y-2">
+                <Label>{t("create.label.notes")}</Label>
+                <Textarea
+                  className="rounded-xl min-h-[100px] resize-none"
+                  value={form.notes}
+                  onChange={(e) => update("notes", e.target.value)}
+                  placeholder={t("create.ph.notes")}
+                />
+              </div>
             </div>
 
             <Button

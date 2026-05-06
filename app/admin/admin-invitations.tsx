@@ -58,6 +58,7 @@ export type Invitation = {
   payment_screenshot?: string
   order_currency?: string | null
   order_total?: number | string | null
+  notes?: string | null
   discount_code?: string | null
   discount_percentage?: number | null
   background_image?: string | null
@@ -627,6 +628,23 @@ function OrderDetailsModal({
                   )}
                 </div>
               </section>
+
+            {/* Additional Notes Section */}
+            {invitation.notes && (
+              <section className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+                <div className="p-4 border-b border-border/50 bg-muted/5 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600">
+                    <Info className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">
+                    Additional Notes
+                  </h3>
+                </div>
+                <div className="p-5">
+                  <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{invitation.notes}</p>
+                </div>
+              </section>
+            )}
             </div>
           </div>
 

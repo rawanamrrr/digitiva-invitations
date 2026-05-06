@@ -23,6 +23,7 @@ interface OrderDetails {
   email?: string | null
   whatsapp?: string | null
   paymentMethod?: string | null
+  notes?: string | null
   orderCurrency: string
   orderTotal?: number | null
   discountCode?: string | null
@@ -94,7 +95,11 @@ export async function sendOrderNotification(order: OrderDetails) {
           </tr>
           <tr>
             <td style="padding: 10px 12px; color: #888; font-size: 13px;">WhatsApp</td>
-            <td style="padding: 10px 12px;">${order.whatsapp || "N/A"}</td>
+            <td style="padding: 10px 12px; border-bottom: 1px solid #eee;">${order.whatsapp || "N/A"}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 12px; color: #888; font-size: 13px;">Notes</td>
+            <td style="padding: 10px 12px;">${order.notes || "None"}</td>
           </tr>
         </table>
       </div>
