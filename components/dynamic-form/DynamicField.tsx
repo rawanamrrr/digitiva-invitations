@@ -15,9 +15,16 @@ interface DynamicFieldProps {
   value: any
   onChange: (value: any) => void
   error?: string
+  showOptionalHint?: boolean
 }
 
-export function DynamicField({ field, value, onChange, error }: DynamicFieldProps) {
+export function DynamicField({
+  field,
+  value,
+  onChange,
+  error,
+  showOptionalHint = true,
+}: DynamicFieldProps) {
   const { t } = useSiteLanguage()
   const [timelineEvents, setTimelineEvents] = useState<Array<{ time: string; title: string; description?: string }>>(
     value || [{ time: "", title: "", description: "" }]
@@ -282,11 +289,33 @@ export function DynamicField({ field, value, onChange, error }: DynamicFieldProp
       <Label htmlFor={field.name} className="text-sm font-medium">
         {tt(field.label)}
         {field.required && <span className="text-red-500 ml-1">*</span>}
+        {!field.required && showOptionalHint && (
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground ml-2">
+            {t("create.field.common.optional")}
+          </span>
+        )}
       </Label>
       {renderField()}
-      {field.helpText && field.type !== "boolean" && !error && (
-        <p className="text-xs text-muted-foreground">{tt(field.helpText)}</p>
-      )}
+      {field.helpText && field.type !== "boolean" && !error && (() => {
+        const text = String(tt(field.helpText) || "")
+        const urlMatch = text.match(/https?:\/\/[^\s)]+/)
+        const url = urlMatch?.[0]
+        const label = text.replace(url || "", "").replace(/\s+/g, " ").trim()
+
+        if (!url) {
+          return <p className="text-xs text-muted-foreground">{text}</p>
+        }
+
+        return (
+          <div className="pt-1">
+            <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex">
+              <Button type="button" variant="outline" size="sm">
+                {label || t("common.guide") || "Guide"}
+              </Button>
+            </a>
+          </div>
+        )
+      })()}
       {error && <p className="text-xs text-red-500">{error}</p>}
     </div>
   )

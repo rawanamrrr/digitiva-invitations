@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { saveSectionsDataServer, getInvitationSectionsServer } from "@/lib/supabase/server-sections"
+import { PerformanceTimer } from "@/lib/performance-monitor"
 
 /**
  * GET /api/invitations/[id]/sections
@@ -48,10 +49,15 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const timer = new PerformanceTimer("Save Sections API")
+  
   try {
     const { id: invitationId } = await params
+    timer.checkpoint("Params extracted")
+    
     const body = await request.json()
     const { sectionsData } = body
+    timer.checkpoint("Request body parsed")
 
     console.log("POST /api/invitations/[id]/sections - Received data:", {
       invitationId,
@@ -60,28 +66,34 @@ export async function POST(
     })
 
     if (!sectionsData || typeof sectionsData !== "object") {
+      timer.end()
       return NextResponse.json(
         { error: "Invalid sections data" },
         { status: 400 }
       )
     }
 
+    timer.checkpoint("Data validation complete")
     const result = await saveSectionsDataServer(invitationId, sectionsData)
+    timer.checkpoint("Sections saved to database")
 
     console.log("POST /api/invitations/[id]/sections - Save result:", result)
 
     if (!result.success) {
+      timer.end()
       return NextResponse.json(
         { error: result.error || "Failed to save sections" },
         { status: 500 }
       )
     }
 
+    timer.end()
     return NextResponse.json({
       success: true,
       message: "Sections saved successfully",
     })
   } catch (error) {
+    timer.end()
     console.error("Error in POST /api/invitations/[id]/sections:", error)
     return NextResponse.json(
       {

@@ -214,8 +214,8 @@ export const FR_FULL: Record<string, string> = {
 
     "pay.complete.loading": "Finalisation du paiement...",
     "pay.complete.title": "Paiement réussi",
-    "pay.complete.subtitle": "Votre invitation est en ligne !",
-    "pay.complete.liveAt": "Lien de votre invitation :",
+    "pay.complete.subtitle": "Paiement reçu. Notre équipe travaille sur votre invitation et vous enverra bientôt le lien par e-mail ou WhatsApp.",
+    "pay.complete.liveAt": "Nous vous enverrons bientôt le lien de votre invitation :",
     "pay.complete.view": "Voir l'invitation",
     "pay.complete.createAnother": "Créer une autre",
     "pay.complete.home": "Accueil",
@@ -408,6 +408,8 @@ export const FR_FULL: Record<string, string> = {
     "create.err.sectionsFix": "Veuillez corriger les erreurs dans les sections ci-dessus",
 
     "create.field.common.enableOption": "Activer cette option",
+    "create.field.common.optional": "Optionnel",
+    "create.field.common.chooseOne": "Choisissez une option",
     "create.field.common.selected": "Sélectionné :",
     "create.field.common.filesSelected": "fichiers sélectionnés",
 
@@ -457,16 +459,13 @@ export const FR_FULL: Record<string, string> = {
     "create.field.dressCode.dress_code_details.placeholder": "Instructions supplémentaires pour la tenue...",
     "create.field.dressCode.dress_code_details.help": "Informations complémentaires optionnelles",
 
-    "create.field.transport.transport_info.label": "Infos transport",
-    "create.field.transport.transport_info.placeholder": "Comment s'y rendre ? Parking...",
-    "create.field.transport.transport_info.help": "Détails sur le transport ou le stationnement",
-    "create.field.transport.transport_link.label": "Lien de transport",
-    "create.field.transport.transport_link.placeholder": "https://...",
-    "create.field.transport.transport_link.help": "Lien optionnel vers un service de navette ou une carte",
+    "create.field.sharePhotos.drive_folder_link.label": "Lien du dossier Google Drive",
+    "create.field.sharePhotos.drive_folder_link.placeholder": "https://drive.google.com/drive/folders/...",
+    "create.field.sharePhotos.drive_folder_link.help": "Besoin d'aide ? Utilisez ce guide : https://drive.google.com/drive/folders/1rb6TJoLhq5Y6zjDOmiUfi1s4N48VuSFF?usp=sharing",
 
-    "create.field.giftList.gift_registry_url.label": "URL de la liste de cadeaux",
+    "create.field.giftList.gift_registry_url.label": "Lien de paiement",
     "create.field.giftList.gift_registry_url.placeholder": "https://...",
-    "create.field.giftList.gift_registry_url.help": "Lien vers votre liste",
+    "create.field.giftList.gift_registry_url.help": "Lien pour les invités afin d'envoyer un cadeau/paiement",
     "create.field.giftList.gift_message.label": "Message pour les cadeaux",
     "create.field.giftList.gift_message.placeholder": "Message concernant les cadeaux...",
     "create.field.giftList.gift_message.help": "Message optionnel pour vos invités",
@@ -485,7 +484,7 @@ export const FR_FULL: Record<string, string> = {
     "create.sec.rsvp": "RSVP",
     "create.sec.photoUpload": "Galerie",
     "create.sec.song": "Musique",
-    "create.sec.transport": "Transport",
+    "create.sec.sharePhotos": "Dossier photos de l'événement",
     "create.sec.giftList": "Liste de cadeaux",
 
     "create.extra.custom_music": "Musique perso",

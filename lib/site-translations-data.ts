@@ -240,8 +240,8 @@ export const EN: Record<string, string> = {
 
   "pay.complete.loading": "Completing payment...",
   "pay.complete.title": "Payment Complete",
-  "pay.complete.subtitle": "Your invitation is now live!",
-  "pay.complete.liveAt": "Your invitation is live at:",
+  "pay.complete.subtitle": "Payment received. Our team is working on your invitation and will send the link to you shortly via email or WhatsApp.",
+  "pay.complete.liveAt": "We will send your invitation link shortly:",
   "pay.complete.view": "View Invitation",
   "pay.complete.createAnother": "Create Another",
   "pay.complete.home": "Back Home",
@@ -326,6 +326,8 @@ export const EN: Record<string, string> = {
   "admin.sec.timeline": "Timeline",
   "admin.sec.guestNotes": "Guest Notes",
   "admin.sec.dressCode": "Dress Code",
+  "admin.sec.sharePhotos": "Event Photos Folder",
+  "admin.sec.giftList": "Gift List",
 
   "create.step.style": "Style",
   "create.step.details": "Details",
@@ -497,6 +499,8 @@ export const EN: Record<string, string> = {
   "create.err.sectionsFix": "Please fix the errors in the sections above",
 
   "create.field.common.enableOption": "Enable this option",
+  "create.field.common.optional": "Optional",
+  "create.field.common.chooseOne": "Choose one",
   "create.field.common.selected": "Selected:",
   "create.field.common.filesSelected": "files selected",
 
@@ -546,16 +550,14 @@ export const EN: Record<string, string> = {
   "create.field.dressCode.dress_code_details.placeholder": "Further instructions for attire...",
   "create.field.dressCode.dress_code_details.help": "Optional additional information",
 
-  "create.field.transport.transport_info.label": "Transport Info",
-  "create.field.transport.transport_info.placeholder": "How to get there? Parking info...",
-  "create.field.transport.transport_info.help": "Details about transportation or parking",
-  "create.field.transport.transport_link.label": "Transport Link",
-  "create.field.transport.transport_link.placeholder": "https://...",
-  "create.field.transport.transport_link.help": "Optional link to shuttle service or map",
+  "create.field.sharePhotos.drive_folder_link.label": "Google Drive folder link",
+  "create.field.sharePhotos.drive_folder_link.placeholder": "https://drive.google.com/drive/folders/...",
+  "create.field.sharePhotos.drive_folder_link.help":
+    "Need help? Use this guide: https://drive.google.com/drive/folders/1rb6TJoLhq5Y6zjDOmiUfi1s4N48VuSFF?usp=sharing",
 
-  "create.field.giftList.gift_registry_url.label": "Gift Registry URL",
+  "create.field.giftList.gift_registry_url.label": "Payment Link",
   "create.field.giftList.gift_registry_url.placeholder": "https://...",
-  "create.field.giftList.gift_registry_url.help": "Link to your registry",
+  "create.field.giftList.gift_registry_url.help": "Link for guests to send a gift/payment",
   "create.field.giftList.gift_message.label": "Gift Message",
   "create.field.giftList.gift_message.placeholder": "Message regarding gifts...",
   "create.field.giftList.gift_message.help": "Optional message to your guests",
@@ -574,7 +576,7 @@ export const EN: Record<string, string> = {
   "create.sec.rsvp": "RSVP",
   "create.sec.photoUpload": "Gallery",
   "create.sec.song": "Background music",
-  "create.sec.transport": "Transport",
+  "create.sec.sharePhotos": "Event Photos Folder",
   "create.sec.giftList": "Gift List",
 
   "create.extra.custom_music": "Custom music",
@@ -830,14 +832,14 @@ export const LOCALES: Record<SiteLocale, Record<string, string>> = {
 
     "pay.complete.loading": "جاري إتمام الدفع...",
     "pay.complete.title": "اكتمل الدفع",
-    "pay.complete.subtitle": "دعوتك متاحة الآن!",
-    "pay.complete.liveAt": "رابط دعوتك:",
+    "pay.complete.subtitle": "تم استلام الدفع. فريقنا يعمل على دعوتك الآن وسيتم إرسال الرابط قريباً عبر البريد الإلكتروني أو واتساب.",
+    "pay.complete.liveAt": "سيتم إرسال رابط دعوتك قريباً:",
     "pay.complete.view": "عرض الدعوة",
     "pay.complete.createAnother": "إنشاء أخرى",
     "pay.complete.home": "العودة للرئيسية",
     "pay.complete.errorTitle": "حدث خطأ",
     "pay.complete.errorSub": "حاول مرة أخرى أو تواصل مع الدعم.",
-    "pay.complete.tryAgain": "حاول مجدداً",
+    "pay.complete.tryAgain": "حاول مرة أخرى",
 
     "admin.denied": "الوصول مرفوض",
     "admin.title": "لوحة الإدارة",
@@ -913,7 +915,7 @@ export const LOCALES: Record<SiteLocale, Record<string, string>> = {
     "admin.sec.timeline": "الجدول الزمني",
     "admin.sec.guestNotes": "ملاحظات الضيوف",
     "admin.sec.dressCode": "قواعد اللباس",
-    "admin.sec.transport": "المواصلات",
+    "admin.sec.sharePhotos": "مجلد صور المناسبة",
     "admin.sec.giftList": "قائمة الهدايا",
 
     "create.step.style": "الأسلوب",
@@ -1085,6 +1087,8 @@ export const LOCALES: Record<SiteLocale, Record<string, string>> = {
     "create.err.sectionsFix": "يرجى تصحيح الأخطاء في الأقسام أعلاه",
 
     "create.field.common.enableOption": "تفعيل هذا الخيار",
+    "create.field.common.optional": "اختياري",
+    "create.field.common.chooseOne": "اختر خيارًا واحدًا",
     "create.field.common.selected": "تم اختيار:",
     "create.field.common.filesSelected": "ملفات مختارة",
 
@@ -1134,16 +1138,14 @@ export const LOCALES: Record<SiteLocale, Record<string, string>> = {
     "create.field.dressCode.dress_code_details.placeholder": "تعليمات إضافية للملابس...",
     "create.field.dressCode.dress_code_details.help": "معلومات إضافية اختيارية",
 
-    "create.field.transport.transport_info.label": "معلومات المواصلات",
-    "create.field.transport.transport_info.placeholder": "كيفية الوصول؟ معلومات الباركينج...",
-    "create.field.transport.transport_info.help": "تفاصيل حول المواصلات أو ركن السيارات",
-    "create.field.transport.transport_link.label": "رابط المواصلات",
-    "create.field.transport.transport_link.placeholder": "https://...",
-    "create.field.transport.transport_link.help": "رابط اختياري لخدمة توصيل أو خريطة",
+    "create.field.sharePhotos.drive_folder_link.label": "رابط مجلد Google Drive",
+    "create.field.sharePhotos.drive_folder_link.placeholder": "https://drive.google.com/drive/folders/...",
+    "create.field.sharePhotos.drive_folder_link.help":
+      "للمساعدة استخدم هذا الدليل: https://drive.google.com/drive/folders/1rb6TJoLhq5Y6zjDOmiUfi1s4N48VuSFF?usp=sharing",
 
-    "create.field.giftList.gift_registry_url.label": "رابط قائمة الهدايا",
+    "create.field.giftList.gift_registry_url.label": "رابط الدفع",
     "create.field.giftList.gift_registry_url.placeholder": "https://...",
-    "create.field.giftList.gift_registry_url.help": "رابط لقائمة الهدايا الخاصة بك",
+    "create.field.giftList.gift_registry_url.help": "رابط للضيوف لإرسال هدية أو دفعة",
     "create.field.giftList.gift_message.label": "رسالة الهدايا",
     "create.field.giftList.gift_message.placeholder": "رسالة بخصوص الهدايا...",
     "create.field.giftList.gift_message.help": "رسالة اختيارية لضيوفك",
@@ -1162,7 +1164,7 @@ export const LOCALES: Record<SiteLocale, Record<string, string>> = {
     "create.sec.rsvp": "تأكيد الحضور",
     "create.sec.photoUpload": "معرض",
     "create.sec.song": "موسيقى خلفية",
-    "create.sec.transport": "المواصلات",
+    "create.sec.sharePhotos": "مجلد صور المناسبة",
     "create.sec.giftList": "قائمة الهدايا",
 
     "create.extra.custom_music": "موسيقى مخصصة",

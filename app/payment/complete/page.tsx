@@ -13,7 +13,6 @@ function PaymentCompleteContent() {
   const searchParams = useSearchParams()
   const invitationId = searchParams.get("invitationId")
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading")
-  const [slug, setSlug] = useState<string | null>(null)
 
   useEffect(() => {
     if (!invitationId) {
@@ -28,12 +27,8 @@ function PaymentCompleteContent() {
     })
       .then((r) => r.json())
       .then((data) => {
-        if (data.slug) {
-          setSlug(data.slug)
-          setStatus("success")
-        } else {
-          setStatus("error")
-        }
+        if (!data?.error) setStatus("success")
+        else setStatus("error")
       })
       .catch(() => setStatus("error"))
   }, [invitationId, currency])
@@ -68,30 +63,14 @@ function PaymentCompleteContent() {
             <p className="text-muted-foreground mb-6">
               {t("pay.complete.subtitle")}
             </p>
-            {slug && (
-              <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  {t("pay.complete.liveAt")}
-                </p>
-                <Link
-                  href={`/invite/${slug}`}
-                  className="block text-primary font-medium break-all"
-                >
-                  /invite/{slug}
-                </Link>
-                <div className="flex flex-wrap gap-4 justify-center">
-                  <Link href={`/invite/${slug}`} target="_blank">
-                    <Button>{t("pay.complete.view")}</Button>
-                  </Link>
-                  <Link href="/create">
-                    <Button variant="outline">{t("pay.complete.createAnother")}</Button>
-                  </Link>
-                  <Link href="/">
-                    <Button variant="outline">{t("pay.complete.home")}</Button>
-                  </Link>
-                </div>
-              </div>
-            )}
+            <div className="flex flex-wrap gap-4 justify-center">
+              <Link href="/create">
+                <Button variant="outline">{t("pay.complete.createAnother")}</Button>
+              </Link>
+              <Link href="/">
+                <Button variant="outline">{t("pay.complete.home")}</Button>
+              </Link>
+            </div>
           </>
         )}
         {status === "error" && (

@@ -8,6 +8,7 @@ import VenueMap from "../shared/VenueMap"
 import HandwrittenMessage from "../shared/HandwrittenMessage"
 import RSVPSection from "../shared/RSVPSection"
 import PhotoUploadSection from "../shared/PhotoUploadSection"
+import SharePhotosSection from "../shared/SharePhotosSection"
 import { useTranslation } from "@/lib/template-translations"
 import { useInvitation } from "@/contexts/InvitationContext"
 import { useLanguage } from "@/contexts/LanguageContext"
@@ -235,6 +236,7 @@ export default function AhmedMainPage({ introFinished }: { introFinished: boolea
       {hasSection("handwrittenMessage") && <HandwrittenMessage />}
       {hasSection("rsvp") && <RSVPSection />}
       {hasSection("photoUpload") && <PhotoUploadSection />}
+      {hasSection("sharePhotos") && <SharePhotosSection />}
       <motion.footer className="relative py-24 text-center bg-gradient-to-t from-accent/10 to-transparent" variants={fadeIn}>
         <p className="font-luxury text-3xl md:text-4xl text-foreground italic mb-8">{t("footerMessage")}</p>
       </motion.footer>

@@ -81,7 +81,7 @@ const SECTION_ADMIN_KEYS: Record<string, string> = {
   timeline: "admin.sec.timeline",
   guestNotes: "admin.sec.guestNotes",
   dressCode: "admin.sec.dressCode",
-  transport: "admin.sec.transport",
+  sharePhotos: "admin.sec.sharePhotos",
   giftList: "admin.sec.giftList",
 }
 
@@ -97,7 +97,7 @@ const SECTION_ICONS: Record<string, any> = {
   timeline: Clock,
   guestNotes: Info,
   dressCode: Palette,
-  transport: MapPin,
+  sharePhotos: ExternalLink,
   giftList: Package,
 }
 
@@ -127,7 +127,23 @@ function OrderDetailsModal({
         const data = await res.json()
         if (data.success && data.sections) {
           const mapped = data.sections.reduce((acc: any, curr: any) => {
-            acc[curr.section_key] = curr.content
+            const rawKey = curr?.section_key
+            const sectionKey = typeof rawKey === "string" ? rawKey.trim() : String(rawKey || "").trim()
+            const rawContent = curr?.content
+            const content: Record<string, any> =
+              rawContent && typeof rawContent === "object" && !Array.isArray(rawContent)
+                ? rawContent
+                : {}
+
+            const normalizedContent = Object.entries(content).reduce(
+              (cAcc: Record<string, any>, [k, v]) => {
+                cAcc[k] = typeof v === "string" ? v.trim() : v
+                return cAcc
+              },
+              {}
+            )
+
+            if (sectionKey) acc[sectionKey] = normalizedContent
             return acc
           }, {})
           setSectionsData(mapped)
@@ -177,7 +193,7 @@ function OrderDetailsModal({
         "Venue map section": "venueMap",
         "Guest Notes": "guestNotes",
         "Dress Code": "dressCode",
-        "Transport": "transport",
+        "Event Photos Folder": "sharePhotos",
         "Gift List": "giftList",
         "RSVP": "rsvp",
         "Background music": "song",
@@ -198,7 +214,9 @@ function OrderDetailsModal({
     if (!data) return null
 
     const entries = Object.entries(data).filter(([key, value]) => {
-      if (value == null || value === "") return false
+      if (value == null) return false
+      if (typeof value === "string" && value.trim() === "") return false
+      if (Array.isArray(value) && value.length === 0) return false
       return true
     })
 
@@ -262,8 +280,12 @@ function OrderDetailsModal({
           }
 
           // Handle single URLs (like map links or music files)
-          if (typeof value === "string" && (value.startsWith("http") || value.startsWith("/"))) {
-            const isMusic = value.toLowerCase().match(/\.(mp3|wav|ogg)$/) || key.toLowerCase().includes('song') || key.toLowerCase().includes('music')
+          const normalizedString = typeof value === "string" ? value.trim() : null
+          if (
+            typeof normalizedString === "string" &&
+            (normalizedString.startsWith("http") || normalizedString.startsWith("/"))
+          ) {
+            const isMusic = normalizedString.toLowerCase().match(/\.(mp3|wav|ogg)$/) || key.toLowerCase().includes('song') || key.toLowerCase().includes('music')
             
             return (
               <div key={key} className="bg-muted/20 p-3 rounded-xl border border-border/40">
@@ -273,16 +295,16 @@ function OrderDetailsModal({
                 </p>
                 <div className="flex items-center gap-3">
                   <a
-                    href={value}
+                    href={normalizedString}
                     target="_blank"
                     rel="noreferrer"
                     className="text-xs text-primary font-medium hover:underline flex items-center gap-2 bg-primary/5 px-3 py-2 rounded-lg border border-primary/10 truncate flex-1"
                   >
-                    <span className="truncate">{value}</span>
+                    <span className="truncate">{normalizedString}</span>
                     <ExternalLink className="w-3 h-3 shrink-0" />
                   </a>
                   {isMusic && (
-                    <audio src={value} controls className="h-8 max-w-[120px]" />
+                    <audio src={normalizedString} controls className="h-8 max-w-[120px]" />
                   )}
                 </div>
               </div>
@@ -767,7 +789,7 @@ function OrderDetailsModal({
             )}
 
             {/* Event Sections (Countdown, RSVP, Story, etc.) */}
-            {invitation.sections && invitation.sections.length > 0 && (
+            {(invitation.sections && invitation.sections.length > 0) || Object.keys(sectionsData).length > 0 ? (
               <section className="space-y-6">
                 <div className="flex items-center gap-3">
                   <div className="h-px flex-1 bg-border/60" />
@@ -775,7 +797,12 @@ function OrderDetailsModal({
                   <div className="h-px flex-1 bg-border/60" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {invitation.sections.map((section) => {
+                  {Array.from(
+                    new Set([
+                      ...((invitation.sections || []) as string[]),
+                      ...Object.keys(sectionsData),
+                    ])
+                  ).map((section) => {
                     const sectionId = resolveSectionId(section)
                     const Icon = SECTION_ICONS[sectionId] || Package
                     const hasData = sectionsData[sectionId] && Object.entries(sectionsData[sectionId]).some(([k,v]) => v != null && v !== "")
@@ -817,7 +844,7 @@ function OrderDetailsModal({
                   })}
                 </div>
               </section>
-            )}
+            ) : null}
 
             {/* Extras Section */}
             {invitation.extras && invitation.extras.length > 0 && (

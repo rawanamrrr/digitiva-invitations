@@ -6,6 +6,7 @@ import { DynamicField } from "./DynamicField"
 import { getSectionFields, validateSectionData } from "@/lib/sections-config"
 import { ChevronDown, ChevronUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useSiteLanguage } from "@/contexts/SiteLanguageContext"
 
 interface DynamicSectionFormProps {
   sectionId: string
@@ -26,6 +27,7 @@ export function DynamicSectionForm({
   collapsible = true,
   defaultExpanded = true,
 }: DynamicSectionFormProps) {
+  const { t } = useSiteLanguage()
   const [isExpanded, setIsExpanded] = useState(defaultExpanded)
   const fields = getSectionFields(sectionId)
 
@@ -61,6 +63,11 @@ export function DynamicSectionForm({
       </CardHeader>
       {isExpanded && (
         <CardContent className="space-y-4 pt-0">
+          {sectionId === "song" && (
+            <p className="text-xs text-muted-foreground">
+              {t("create.field.common.chooseOne")}
+            </p>
+          )}
           {fields.map((field) => (
             <DynamicField
               key={field.name}
@@ -68,6 +75,7 @@ export function DynamicSectionForm({
               value={data[field.name]}
               onChange={(value) => handleFieldChange(field.name, value)}
               error={errors[field.name]}
+              showOptionalHint={sectionId !== "song"}
             />
           ))}
         </CardContent>

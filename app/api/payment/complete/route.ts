@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { createAdminClient } from "@/lib/supabase/server"
 import { isSiteCurrency } from "@/lib/site-currencies"
+import { sendPaymentConfirmationEmail } from "@/lib/email"
 
 export async function POST(req: Request) {
   const session = await auth()
@@ -18,9 +19,11 @@ export async function POST(req: Request) {
   }
 
   const supabase = createAdminClient()
+  
+  // Optimized query with minimal data fetch
   const { data: inv } = await supabase
     .from("invitations")
-    .select("id, user_id")
+    .select("id, user_id, slug, email, whatsapp, bride_name, groom_name")
     .eq("id", invitationId)
     .single()
 
@@ -30,22 +33,41 @@ export async function POST(req: Request) {
 
   const updatePayload: Record<string, unknown> = {
     payment_status: "paid",
-    is_published: true,
+    is_published: false,
+    updated_at: new Date().toISOString()
   }
   if (typeof orderCurrency === "string" && isSiteCurrency(orderCurrency)) {
     updatePayload.order_currency = orderCurrency
   }
 
+  // Use optimized update with minimal response data
   const { data, error } = await supabase
     .from("invitations")
     .update(updatePayload)
     .eq("id", invitationId)
-    .select()
+    .select("id, payment_status, is_published, slug")
     .single()
 
   if (error) {
-    console.error(error)
-    return NextResponse.json({ error: "Failed to complete" }, { status: 500 })
+    console.error("Payment completion error:", error)
+    return NextResponse.json({ error: "Failed to complete payment" }, { status: 500 })
+  }
+
+  if (typeof inv.email === "string" && inv.email.trim()) {
+    try {
+      await sendPaymentConfirmationEmail({
+        toEmail: inv.email,
+        brideName: inv.bride_name,
+        groomName: inv.groom_name,
+        whatsapp: inv.whatsapp,
+      })
+    } catch (e) {
+      console.error("Failed to send customer payment confirmation email:", e)
+    }
+  } else {
+    console.info("No customer email found on invitation; skipping payment confirmation email", {
+      invitationId,
+    })
   }
 
   return NextResponse.json(data)

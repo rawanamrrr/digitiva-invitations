@@ -187,24 +187,20 @@ export const SECTIONS_CONFIG: Record<string, SectionConfig> = {
     ]
   },
   
-  transport: {
-    id: "transport",
+  sharePhotos: {
+    id: "sharePhotos",
     fields: [
       {
-        name: "transport_info",
-        label: "create.field.transport.transport_info.label",
-        type: "textarea",
-        placeholder: "create.field.transport.transport_info.placeholder",
-        required: true,
-        helpText: "create.field.transport.transport_info.help"
-      },
-      {
-        name: "transport_link",
-        label: "create.field.transport.transport_link.label",
+        name: "drive_folder_link",
+        label: "create.field.sharePhotos.drive_folder_link.label",
         type: "url",
-        placeholder: "create.field.transport.transport_link.placeholder",
-        required: false,
-        helpText: "create.field.transport.transport_link.help"
+        placeholder: "create.field.sharePhotos.drive_folder_link.placeholder",
+        required: true,
+        validation: {
+          pattern: /^https?:\/\/.+/, 
+          message: "Please enter a valid URL"
+        },
+        helpText: "create.field.sharePhotos.drive_folder_link.help"
       }
     ]
   },
@@ -219,7 +215,7 @@ export const SECTIONS_CONFIG: Record<string, SectionConfig> = {
         placeholder: "create.field.giftList.gift_registry_url.placeholder",
         required: true,
         validation: {
-          pattern: /^https?:\/\/.+/,
+          pattern: /^https?:\/\/.+/, 
           message: "Please enter a valid URL"
         },
         helpText: "create.field.giftList.gift_registry_url.help"

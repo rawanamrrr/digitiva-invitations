@@ -31,6 +31,19 @@ async function getInvitation(slug: string, incrementView = false) {
     .single()
   if (!data || !data.is_published || data.payment_status !== "paid") return null
 
+  const { data: sectionsRows } = await supabase
+    .from("invitation_sections")
+    .select("section_key,content")
+    .eq("invitation_id", data.id)
+
+  const sectionsData = (sectionsRows || []).reduce(
+    (acc: Record<string, any>, row: any) => {
+      if (row?.section_key) acc[String(row.section_key)] = row?.content || {}
+      return acc
+    },
+    {}
+  )
+
   if (incrementView) {
     await supabase
       .from("invitations")
@@ -38,7 +51,7 @@ async function getInvitation(slug: string, incrementView = false) {
       .eq("id", data.id)
   }
 
-  return data
+  return { ...data, sectionsData }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

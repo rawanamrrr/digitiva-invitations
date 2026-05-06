@@ -16,6 +16,7 @@ export type InvitationData = {
   song_url?: string
   package_name?: string | null
   sections?: string[] | null
+  sectionsData?: Record<string, any>
   custom_theme_color?: string | null
 }
 

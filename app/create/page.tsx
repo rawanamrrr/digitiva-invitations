@@ -61,6 +61,7 @@ import { SITE_LOCALES, type SiteLocale } from "@/lib/site-locales"
 import { PRICING_MAP, type PriceRates } from "@/lib/pricing"
 import { DynamicFormContainer } from "@/components/dynamic-form/DynamicFormContainer"
 import { useDynamicSections } from "@/hooks/use-dynamic-sections"
+import { compressImage } from "@/utils/imageCompression"
 
 type PackageId = "standard" | "premium" | "custom"
 
@@ -93,7 +94,7 @@ const SECTION_IDS = [
   "rsvp",
   "photoUpload",
   "song",
-  "transport",
+  "sharePhotos",
   "giftList",
 ] as const
 
@@ -299,56 +300,105 @@ function CreateInvitationContent() {
     sectionsData: Record<string, Record<string, any>>
   ): Promise<Record<string, Record<string, any>>> => {
     const supabase = createClient()
-    const prepared: Record<string, Record<string, any>> = {}
+    
+    // Collect all file upload promises to run in parallel
+    const uploadPromises: Promise<{
+      sectionKey: string
+      fieldKey: string
+      result: string | string[] | null
+    }>[] = []
 
+    // First pass: collect all file upload operations
     for (const [sectionKey, content] of Object.entries(sectionsData)) {
-      const preparedContent: Record<string, any> = {}
-
       for (const [key, value] of Object.entries(content)) {
         // Handle single file
         if (value instanceof File) {
-          const path = `sections/${sectionKey}/${Date.now()}_${value.name}`
-          const { data, error } = await supabase.storage
-            .from("uploads")
-            .upload(path, value)
-
-          if (!error && data) {
-            const { data: urlData } = supabase.storage
-              .from("uploads")
-              .getPublicUrl(path)
-            preparedContent[key] = urlData.publicUrl
-          } else {
-            console.error(`Failed to upload ${key}:`, error)
-            preparedContent[key] = null
-          }
-        }
-        // Handle file array
-        else if (Array.isArray(value) && value.length > 0 && value[0] instanceof File) {
-          const urls = await Promise.all(
-            value.map(async (file: File, idx: number) => {
-              const path = `sections/${sectionKey}/${Date.now()}_${idx}_${file.name}`
+          uploadPromises.push(
+            (async () => {
+              const compressed = value.type.startsWith("image/") 
+                ? await compressImage(value).catch(() => value) 
+                : value;
+              const path = `sections/${sectionKey}/${Date.now()}_${compressed.name}`
               const { data, error } = await supabase.storage
                 .from("uploads")
-                .upload(path, file)
+                .upload(path, compressed)
 
               if (!error && data) {
                 const { data: urlData } = supabase.storage
                   .from("uploads")
                   .getPublicUrl(path)
-                return urlData.publicUrl
+                return {
+                  sectionKey,
+                  fieldKey: key,
+                  result: urlData.publicUrl
+                }
+              } else {
+                console.error(`Failed to upload ${key}:`, error)
+                return {
+                  sectionKey,
+                  fieldKey: key,
+                  result: null
+                }
               }
-              return null
-            })
+            })()
           )
-          preparedContent[key] = urls.filter(Boolean)
         }
-        // Regular values
-        else {
-          preparedContent[key] = value
+        // Handle file array
+        else if (Array.isArray(value) && value.length > 0 && value[0] instanceof File) {
+          uploadPromises.push(
+            (async () => {
+              const urls = await Promise.all(
+                value.map(async (file: File, idx: number) => {
+                  const compressed = file.type.startsWith("image/") 
+                    ? await compressImage(file).catch(() => file) 
+                    : file;
+                  const path = `sections/${sectionKey}/${Date.now()}_${idx}_${compressed.name}`
+                  const { data, error } = await supabase.storage
+                    .from("uploads")
+                    .upload(path, compressed)
+
+                  if (!error && data) {
+                    const { data: urlData } = supabase.storage
+                      .from("uploads")
+                      .getPublicUrl(path)
+                    return urlData.publicUrl
+                  }
+                  return null
+                })
+              )
+              return {
+                sectionKey,
+                fieldKey: key,
+                result: urls.filter((url): url is string => url !== null) as string[]
+              }
+            })()
+          )
         }
       }
+    }
 
-      prepared[sectionKey] = preparedContent
+    // Execute all uploads in parallel
+    const uploadResults = await Promise.all(uploadPromises)
+
+    // Build the prepared data structure
+    const prepared: Record<string, Record<string, any>> = {}
+    
+    // Initialize with non-file values
+    for (const [sectionKey, content] of Object.entries(sectionsData)) {
+      prepared[sectionKey] = {}
+      for (const [key, value] of Object.entries(content)) {
+        if (!(value instanceof File) && !(Array.isArray(value) && value.length > 0 && value[0] instanceof File)) {
+          prepared[sectionKey][key] = value
+        }
+      }
+    }
+
+    // Apply upload results
+    for (const { sectionKey, fieldKey, result } of uploadResults) {
+      if (!prepared[sectionKey]) {
+        prepared[sectionKey] = {}
+      }
+      prepared[sectionKey][fieldKey] = result
     }
 
     return prepared
@@ -395,12 +445,13 @@ function CreateInvitationContent() {
       // Step 1: Start the upload process (if screenshot or bgImage exists)
       const uploadPromise = paymentScreenshot
         ? (async () => {
+          const compressed = await compressImage(paymentScreenshot).catch(() => paymentScreenshot);
           const uploadPrepRes = await fetch("/api/upload", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              filename: paymentScreenshot.name,
-              contentType: paymentScreenshot.type
+              filename: compressed.name,
+              contentType: compressed.type
             })
           })
           const uploadPrepData = await uploadPrepRes.json()
@@ -409,7 +460,7 @@ function CreateInvitationContent() {
           const supabase = createClient()
           const { error: uploadError } = await supabase.storage
             .from("uploads")
-            .uploadToSignedUrl(uploadPrepData.path, uploadPrepData.token, paymentScreenshot)
+            .uploadToSignedUrl(uploadPrepData.path, uploadPrepData.token, compressed)
 
           if (uploadError) throw new Error(uploadError.message || t("create.publish.error.upload"))
           return uploadPrepData.url as string
@@ -418,12 +469,13 @@ function CreateInvitationContent() {
 
       const bgUploadPromise = bgImage
         ? (async () => {
+          const compressed = await compressImage(bgImage).catch(() => bgImage);
           const uploadPrepRes = await fetch("/api/upload", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              filename: bgImage.name,
-              contentType: bgImage.type
+              filename: compressed.name,
+              contentType: compressed.type
             })
           })
           const uploadPrepData = await uploadPrepRes.json()
@@ -432,7 +484,7 @@ function CreateInvitationContent() {
           const supabase = createClient()
           const { error: uploadError } = await supabase.storage
             .from("uploads")
-            .uploadToSignedUrl(uploadPrepData.path, uploadPrepData.token, bgImage)
+            .uploadToSignedUrl(uploadPrepData.path, uploadPrepData.token, compressed)
 
           if (uploadError) throw new Error(uploadError.message || t("create.publish.error.upload"))
           return uploadPrepData.url as string
@@ -441,12 +493,13 @@ function CreateInvitationContent() {
 
       const smallImageUploadPromise = smallImage
         ? (async () => {
+          const compressed = await compressImage(smallImage).catch(() => smallImage);
           const uploadPrepRes = await fetch("/api/upload", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              filename: smallImage.name,
-              contentType: smallImage.type
+              filename: compressed.name,
+              contentType: compressed.type
             })
           })
           const uploadPrepData = await uploadPrepRes.json()
@@ -455,7 +508,7 @@ function CreateInvitationContent() {
           const supabase = createClient()
           const { error: uploadError } = await supabase.storage
             .from("uploads")
-            .uploadToSignedUrl(uploadPrepData.path, uploadPrepData.token, smallImage)
+            .uploadToSignedUrl(uploadPrepData.path, uploadPrepData.token, compressed)
 
           if (uploadError) throw new Error(uploadError.message || t("create.publish.error.upload"))
           return uploadPrepData.url as string
@@ -464,12 +517,13 @@ function CreateInvitationContent() {
 
       const personalImagesUploadPromise = personalImages.length > 0
         ? Promise.all(personalImages.map(async (file) => {
+          const compressed = await compressImage(file).catch(() => file);
           const uploadPrepRes = await fetch("/api/upload", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              filename: file.name,
-              contentType: file.type
+              filename: compressed.name,
+              contentType: compressed.type
             })
           })
           const uploadPrepData = await uploadPrepRes.json()
@@ -478,7 +532,7 @@ function CreateInvitationContent() {
           const supabase = createClient()
           const { error: uploadError } = await supabase.storage
             .from("uploads")
-            .uploadToSignedUrl(uploadPrepData.path, uploadPrepData.token, file)
+            .uploadToSignedUrl(uploadPrepData.path, uploadPrepData.token, compressed)
 
           if (uploadError) throw new Error(uploadError.message || t("create.publish.error.upload"))
           return uploadPrepData.url as string
@@ -487,12 +541,13 @@ function CreateInvitationContent() {
 
       const colorPaletteImageUploadPromise = colorPaletteImage
         ? (async () => {
+          const compressed = await compressImage(colorPaletteImage).catch(() => colorPaletteImage);
           const uploadPrepRes = await fetch("/api/upload", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              filename: colorPaletteImage.name,
-              contentType: colorPaletteImage.type
+              filename: compressed.name,
+              contentType: compressed.type
             })
           })
           const uploadPrepData = await uploadPrepRes.json()
@@ -501,7 +556,7 @@ function CreateInvitationContent() {
           const supabase = createClient()
           const { error: uploadError } = await supabase.storage
             .from("uploads")
-            .uploadToSignedUrl(uploadPrepData.path, uploadPrepData.token, colorPaletteImage)
+            .uploadToSignedUrl(uploadPrepData.path, uploadPrepData.token, compressed)
 
           if (uploadError) throw new Error(uploadError.message || t("create.publish.error.upload"))
           return uploadPrepData.url as string
@@ -699,8 +754,8 @@ function CreateInvitationContent() {
         return ImageIcon
       case "song":
         return Music
-      case "transport":
-        return Bus
+      case "sharePhotos":
+        return ExternalLink
       case "giftList":
         return Gift
       default:
@@ -1296,7 +1351,12 @@ function CreateInvitationContent() {
 
             {!["royal-entrance", "lamis", "sunset-love"].includes(form.templateId) && (
               <div className="pt-4 border-t border-border space-y-4">
-                <div className="text-sm font-semibold text-primary uppercase tracking-wider mb-4">{t("create.label.bgImage")}</div>
+                <div className="text-sm font-semibold text-primary uppercase tracking-wider mb-4">
+                  {t("create.label.bgImage")}
+                  <span className="ml-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t("create.field.common.optional")}
+                  </span>
+                </div>
                 <div className="grid grid-cols-2 gap-3 sm:gap-6 items-start">
                   {/* Guide Image Section */}
                   <div className="space-y-2">
@@ -1347,7 +1407,7 @@ function CreateInvitationContent() {
                           className="text-destructive hover:text-destructive/80 text-[10px] sm:text-xs h-7 sm:h-8 gap-1.5 sm:gap-2"
                         >
                           <X className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                          {t("create.btn.removeBgImage")}
+                          {t("create.lang.remove")}
                         </Button>
                       </div>
                     )}
@@ -1358,7 +1418,12 @@ function CreateInvitationContent() {
 
             {["lamis", "ahmed", "minimalist-chic", "ivory-romance"].includes(form.templateId) && (
               <div className="pt-4 border-t border-border space-y-4">
-                <div className="text-sm font-semibold text-primary uppercase tracking-wider mb-4">{t("create.label.smallImage")}</div>
+                <div className="text-sm font-semibold text-primary uppercase tracking-wider mb-4">
+                  {t("create.label.smallImage")}
+                  <span className="ml-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t("create.field.common.optional")}
+                  </span>
+                </div>
                 <div className="grid grid-cols-2 gap-3 sm:gap-6 items-start">
                   {/* Guide Image Section */}
                   <div className="space-y-2">
@@ -1420,7 +1485,12 @@ function CreateInvitationContent() {
 
             {["lamis", "ivory-romance"].includes(form.templateId) && (
               <div className="pt-4 border-t border-border space-y-4">
-                <div className="text-sm font-semibold text-primary uppercase tracking-wider mb-4">{t("create.label.personalImages")}</div>
+                <div className="text-sm font-semibold text-primary uppercase tracking-wider mb-4">
+                  {t("create.label.personalImages")}
+                  <span className="ml-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t("create.field.common.optional")}
+                  </span>
+                </div>
                 <div className="grid grid-cols-2 gap-3 sm:gap-6 items-start">
                   {/* Guide Image Section */}
                   <div className="space-y-2">
@@ -1499,11 +1569,14 @@ function CreateInvitationContent() {
               </div>
             )}
 
-
-
             {!["royal-entrance", "sunset-love", "green-essence"].includes(form.templateId) && (
               <div className="pt-4 border-t border-border space-y-4">
-                <div className="text-sm font-semibold text-primary uppercase tracking-wider">{t("create.label.colorPalette")}</div>
+                <div className="text-sm font-semibold text-primary uppercase tracking-wider">
+                  {t("create.label.colorPalette")}
+                  <span className="ml-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t("create.field.common.optional")}
+                  </span>
+                </div>
                 <div className="space-y-6">
                   <div className="space-y-4">
                     <div className="space-y-4">
@@ -1632,7 +1705,12 @@ function CreateInvitationContent() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>{t("create.label.colorPaletteImage")}</Label>
+                      <Label>
+                        {t("create.label.colorPaletteImage")}
+                        <span className="ml-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          {t("create.field.common.optional")}
+                        </span>
+                      </Label>
                       <div className="relative border-2 border-dashed border-border rounded-2xl p-8 transition-colors hover:border-primary/50 text-center cursor-pointer group bg-white/50">
                         <input
                           type="file"
@@ -1756,7 +1834,12 @@ function CreateInvitationContent() {
             <div className="pt-4 border-t border-border space-y-4">
               <div className="text-sm font-semibold text-primary uppercase tracking-wider">{t("create.label.additionalNotes")}</div>
               <div className="space-y-2">
-                <Label>{t("create.label.notes")}</Label>
+                <Label>
+                  {t("create.label.notes")}
+                  <span className="ml-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t("create.field.common.optional")}
+                  </span>
+                </Label>
                 <Textarea
                   className="rounded-xl min-h-[100px] resize-none"
                   value={form.notes}

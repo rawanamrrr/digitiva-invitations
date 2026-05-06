@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/server"
 import { generateSlug } from "@/utils/generateSlug"
 import { z } from "zod"
 import { isSiteCurrency } from "@/lib/site-currencies"
-import { sendOrderNotification } from "@/lib/email"
+import { sendOrderNotification, sendPaymentConfirmationEmail } from "@/lib/email"
 
 
 function buildGoogleMapsSearchUrl(venue: string, venueAddress?: string) {
@@ -232,13 +232,17 @@ export async function POST(req: Request) {
     }
 
     if (d.discountCode) {
-      // Increment usages asynchronously
-      const dCode = d.discountCode as string;
-      supabase.from("discount_codes").select("current_uses").ilike("code", dCode).single().then(({ data: dc }) => {
-        if (dc) {
-          supabase.from("discount_codes").update({ current_uses: dc.current_uses + 1 }).ilike("code", dCode).then();
+      // Increment discount code usage atomically (fire and forget)
+      void (async () => {
+        try {
+          const { error } = await supabase.rpc('increment_discount_usage', {
+            discount_code: d.discountCode,
+          })
+          if (error) console.error("Failed to increment discount usage:", error)
+        } catch (err) {
+          console.error("Error incrementing discount usage:", err)
         }
-      });
+      })()
     }
 
     // Send admin notification email (fire-and-forget, don't block response)
@@ -261,6 +265,22 @@ export async function POST(req: Request) {
       discountCode: d.discountCode,
       discountPercentage: d.discountPercentage,
     })
+
+    if (typeof d.email === "string" && d.email.trim()) {
+      // Send customer payment confirmation email (fire-and-forget, don't block response)
+      void (async () => {
+        try {
+          await sendPaymentConfirmationEmail({
+            toEmail: d.email as string,
+            brideName: d.brideName,
+            groomName: d.groomName,
+            whatsapp: d.whatsapp,
+          })
+        } catch (e) {
+          console.error("Failed to send customer payment confirmation email:", e)
+        }
+      })()
+    }
 
     return NextResponse.json(data)
   } catch (e) {

@@ -15,7 +15,7 @@ export interface InvitationSection {
 }
 
 /**
- * Save multiple sections (server-side)
+ * Save multiple sections (server-side) - Optimized for batch operations
  */
 export async function saveSectionsDataServer(
   invitationId: string,
@@ -24,18 +24,27 @@ export async function saveSectionsDataServer(
   try {
     const supabase = createAdminClient()
 
+    // Early return if no sections to save
+    if (!sectionsData || Object.keys(sectionsData).length === 0) {
+      console.log(`No sections to save for invitation ${invitationId}`)
+      return { success: true }
+    }
+
     const records = Object.entries(sectionsData).map(([sectionKey, content]) => ({
       invitation_id: invitationId,
       section_key: sectionKey,
       content,
+      updated_at: new Date().toISOString()
     }))
 
-    console.log(`Upserting ${records.length} section records for invitation ${invitationId}...`)
+    console.log(`Batch upserting ${records.length} section records for invitation ${invitationId}...`)
 
+    // Use a single batch upsert operation with optimized conflict resolution
     const { error } = await supabase
       .from("invitation_sections")
       .upsert(records, {
         onConflict: "invitation_id,section_key",
+        ignoreDuplicates: false
       })
 
     if (error) {
