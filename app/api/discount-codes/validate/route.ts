@@ -5,6 +5,7 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
     const code = searchParams.get("code")
+    const packageName = searchParams.get("package")
 
     if (!code) {
       return NextResponse.json({ error: "Code is required" }, { status: 400 })
@@ -27,6 +28,15 @@ export async function GET(req: Request) {
 
     if (discountCode.max_uses !== null && discountCode.current_uses >= discountCode.max_uses) {
       return NextResponse.json({ error: "This discount code has reached its usage limit" }, { status: 400 })
+    }
+
+    if (
+      discountCode.applicable_packages &&
+      discountCode.applicable_packages.length > 0 &&
+      packageName &&
+      !discountCode.applicable_packages.includes(packageName)
+    ) {
+      return NextResponse.json({ error: `This discount code is only valid for: ${discountCode.applicable_packages.join(", ")}` }, { status: 400 })
     }
 
     return NextResponse.json({

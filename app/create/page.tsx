@@ -686,7 +686,7 @@ function CreateInvitationContent() {
     setApplyingDiscount(true)
     setDiscountError("")
     try {
-      const res = await fetch(`/api/discount-codes/validate?code=${encodeURIComponent(discountCodeInput.trim())}`)
+      const res = await fetch(`/api/discount-codes/validate?code=${encodeURIComponent(discountCodeInput.trim())}&package=${selectedPackage}`)
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Invalid or expired discount code")
       setAppliedDiscount({ code: data.code, percentage: data.percentage })

@@ -14,6 +14,7 @@ export type DiscountCode = {
   current_uses: number
   active: boolean
   created_at: string
+  applicable_packages: string[] | null
 }
 
 export function AdminDiscounts({ initialCodes }: { initialCodes: DiscountCode[] }) {
@@ -21,11 +22,23 @@ export function AdminDiscounts({ initialCodes }: { initialCodes: DiscountCode[] 
   const [loading, setLoading] = useState(false)
   const [deleting, setDeleting] = useState<string | null>(null)
   
+  const ALL_PACKAGES = ["standard", "premium", "custom"] as const
+
   const [form, setForm] = useState({
     code: "",
     percentage: "",
-    maxUses: ""
+    maxUses: "",
+    applicablePackages: [] as string[]
   })
+
+  const togglePackage = (pkg: string) => {
+    setForm(p => ({
+      ...p,
+      applicablePackages: p.applicablePackages.includes(pkg)
+        ? p.applicablePackages.filter(x => x !== pkg)
+        : [...p.applicablePackages, pkg]
+    }))
+  }
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -37,14 +50,15 @@ export function AdminDiscounts({ initialCodes }: { initialCodes: DiscountCode[] 
         body: JSON.stringify({
           code: form.code,
           percentage: Number(form.percentage),
-          maxUses: form.maxUses ? Number(form.maxUses) : null
+          maxUses: form.maxUses ? Number(form.maxUses) : null,
+          applicablePackages: form.applicablePackages.length > 0 ? form.applicablePackages : null
         })
       })
       if (!res.ok) {
         const d = await res.json()
         throw new Error(d.error || "Failed to create code")
       }
-      setForm({ code: "", percentage: "", maxUses: "" })
+      setForm({ code: "", percentage: "", maxUses: "", applicablePackages: [] })
       router.refresh()
     } catch (e: any) {
       alert(e.message)
@@ -103,6 +117,22 @@ export function AdminDiscounts({ initialCodes }: { initialCodes: DiscountCode[] 
               placeholder="Leave empty for unlimited"
             />
           </div>
+          <div className="w-full">
+            <label className="text-xs text-muted-foreground mb-1 block">Applicable Packages (leave empty for all)</label>
+            <div className="flex gap-3 flex-wrap">
+              {ALL_PACKAGES.map(pkg => (
+                <label key={pkg} className="flex items-center gap-1.5 cursor-pointer text-sm capitalize">
+                  <input
+                    type="checkbox"
+                    checked={form.applicablePackages.includes(pkg)}
+                    onChange={() => togglePackage(pkg)}
+                    className="rounded"
+                  />
+                  {pkg}
+                </label>
+              ))}
+            </div>
+          </div>
           <Button type="submit" disabled={loading}>
             {loading ? "Creating..." : "Create Code"}
           </Button>
@@ -117,6 +147,7 @@ export function AdminDiscounts({ initialCodes }: { initialCodes: DiscountCode[] 
               <th className="text-left p-3 font-medium text-muted-foreground">Percentage</th>
               <th className="text-left p-3 font-medium text-muted-foreground">Uses</th>
               <th className="text-left p-3 font-medium text-muted-foreground">Max Uses</th>
+              <th className="text-left p-3 font-medium text-muted-foreground">Packages</th>
               <th className="text-left p-3 font-medium text-muted-foreground">Created</th>
               <th className="text-right p-3 font-medium text-muted-foreground">Actions</th>
             </tr>
@@ -124,7 +155,7 @@ export function AdminDiscounts({ initialCodes }: { initialCodes: DiscountCode[] 
           <tbody>
             {initialCodes.length === 0 && (
               <tr>
-                <td colSpan={6} className="text-center p-4 text-muted-foreground">No discount codes found.</td>
+                <td colSpan={7} className="text-center p-4 text-muted-foreground">No discount codes found.</td>
               </tr>
             )}
             {initialCodes.map(code => (
@@ -133,6 +164,9 @@ export function AdminDiscounts({ initialCodes }: { initialCodes: DiscountCode[] 
                 <td className="p-3">{code.percentage}%</td>
                 <td className="p-3">{code.current_uses}</td>
                 <td className="p-3">{code.max_uses ?? "Unlimited"}</td>
+                <td className="p-3 text-muted-foreground capitalize">
+                  {code.applicable_packages?.length ? code.applicable_packages.join(", ") : "All"}
+                </td>
                 <td className="p-3 text-muted-foreground">{new Date(code.created_at).toLocaleDateString()}</td>
                 <td className="p-3 text-right">
                   <Button 

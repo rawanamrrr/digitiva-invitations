@@ -51,11 +51,16 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json()
-    const { code, percentage, maxUses } = body
+    const { code, percentage, maxUses, applicablePackages } = body
 
     if (!code || !percentage || percentage <= 0 || percentage > 100) {
       return NextResponse.json({ error: "Invalid input" }, { status: 400 })
     }
+
+    const validPackages = ["standard", "premium", "custom"]
+    const pkgs = Array.isArray(applicablePackages) && applicablePackages.length > 0
+      ? applicablePackages.filter((p: string) => validPackages.includes(p))
+      : null
 
     const { data, error } = await supabase
       .from("discount_codes")
@@ -63,6 +68,7 @@ export async function POST(req: Request) {
         code: code.toUpperCase().trim(),
         percentage: Number(percentage),
         max_uses: maxUses ? Number(maxUses) : null,
+        applicable_packages: pkgs,
       })
       .select()
       .single()
