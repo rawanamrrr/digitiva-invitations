@@ -430,6 +430,10 @@ export const EN: Record<string, string> = {
   "create.payment.reassurance": "One of our team will contact you after payment to finalize your invitation.",
   "create.payment.question": "Have a question before payment? Contact us at:",
   "create.payment.processing": "Processing...",
+  "create.payment.freeOrder": "Your order is free!",
+  "create.payment.freeOrderDesc": "No payment is required. Click submit to complete your order.",
+  "create.payment.freeOfferWarning": "The free offer is applied only for the {package} with {limit} sections included. You will pay for extra sections.",
+  "create.payment.freeOfferDiffWarning": "The free offer is valid only for the Standard Package. You will pay for the package difference ({diff} {currency}) and any extra sections.",
   "create.success.title": "Payment Received!",
   "create.success.body":
     "Thank you for choosing Digitiva. Your invitation is being crafted by our team.",
@@ -1018,6 +1022,10 @@ export const LOCALES: Record<SiteLocale, Record<string, string>> = {
     "create.payment.reassurance": "سيتواصل معك أحد أعضاء فريقنا بعد الدفع لإنهاء دعوتك.",
     "create.payment.question": "هل لديك سؤال قبل الدفع؟ تواصل معنا عبر:",
     "create.payment.processing": "جاري المعالجة...",
+    "create.payment.freeOrder": "طلبك مجاني!",
+    "create.payment.freeOrderDesc": "لا يتطلب دفع أي مبلغ. اضغط على إرسال لإكمال طلبك.",
+    "create.payment.freeOfferWarning": "ينطبق العرض المجاني فقط على {package} مع {limit} أقسام متضمنة. ستدفع مقابل الأقسام الإضافية.",
+    "create.payment.freeOfferDiffWarning": "العرض المجاني صالح فقط للباقة القياسية (Standard). ستدفع فرق الباقة ({diff} {currency}) وأي أقسام إضافية.",
     "create.success.title": "تم استلام الدفع!",
     "create.success.body":
       "شكراً لاختيارك Digitiva. فريقنا يجهّز دعوتك الآن.",

@@ -359,6 +359,10 @@ export const HI_FULL: Record<string, string> = {
   "create.payment.uploadTypes": "PNG, JPG 10 MB तक",
   "create.payment.submit": "भुगतान सबमिट करें",
   "create.payment.processing": "प्रक्रिया जारी...",
+  "create.payment.freeOrder": "आपका ऑर्डर मुफ्त है!",
+  "create.payment.freeOrderDesc": "किसी भुगतान की आवश्यकता नहीं है। अपना ऑर्डर पूरा करने के लिए सबमिट पर क्लिक करें।",
+  "create.payment.freeOfferWarning": "मुफ्त ऑफर केवल {package} के लिए लागू है जिसमें {limit} अनुभाग शामिल हैं। आप अतिरिक्त अनुभागों के लिए भुगतान करेंगे।",
+  "create.payment.freeOfferDiffWarning": "मुफ्त ऑफर केवल मानक पैकेज (Standard Package) के लिए मान्य है। आप पैकेज का अंतर ({diff} {currency}) और किसी भी अतिरिक्त अनुभाग के लिए भुगतान करेंगे।",
   "create.success.title": "भुगतान मिला!",
   "create.success.body":
     "Digitiva चुनने के लिए धन्यवाद। आपका निमंत्रण तैयार किया जा रहा है।",

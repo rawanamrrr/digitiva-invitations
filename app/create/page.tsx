@@ -189,7 +189,7 @@ function CreateInvitationContent() {
   const [tempColor, setTempColor] = useState("#000000")
 
   const [discountCodeInput, setDiscountCodeInput] = useState("")
-  const [appliedDiscount, setAppliedDiscount] = useState<{ code: string; percentage: number } | null>(null)
+  const [appliedDiscount, setAppliedDiscount] = useState<{ code: string; percentage: number; applicablePackages?: string[] } | null>(null)
   const [discountError, setDiscountError] = useState("")
   const [applyingDiscount, setApplyingDiscount] = useState(false)
 
@@ -678,7 +678,11 @@ function CreateInvitationContent() {
 
   const rawTotalPrice = basePrice + sectionsExtraPrice + extrasPrice + languagesExtraPrice
   const totalPrice = appliedDiscount
-    ? Math.max(0, rawTotalPrice - (rawTotalPrice * (appliedDiscount.percentage / 100)))
+    ? (appliedDiscount.percentage === 100
+        ? (selectedPackage === "premium" && appliedDiscount.applicablePackages?.includes("standard")
+            ? (Math.max(0, pricingRates.premium - pricingRates.standard) + sectionsExtraPrice + extrasPrice + languagesExtraPrice)
+            : (sectionsExtraPrice + extrasPrice + languagesExtraPrice))
+        : Math.max(0, rawTotalPrice - (rawTotalPrice * (appliedDiscount.percentage / 100))))
     : rawTotalPrice
 
   const handleApplyDiscount = async () => {
@@ -689,7 +693,11 @@ function CreateInvitationContent() {
       const res = await fetch(`/api/discount-codes/validate?code=${encodeURIComponent(discountCodeInput.trim())}&package=${selectedPackage}`)
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Invalid or expired discount code")
-      setAppliedDiscount({ code: data.code, percentage: data.percentage })
+      setAppliedDiscount({ 
+        code: data.code, 
+        percentage: data.percentage, 
+        applicablePackages: data.applicablePackages || [] 
+      })
       setDiscountCodeInput("")
     } catch (e: any) {
       setDiscountError(e.message)
@@ -1898,18 +1906,37 @@ function CreateInvitationContent() {
               </div>
 
               {/* Discount Section */}
-              <div className="pt-4 border-t border-primary/10">
+              <div className="pt-4 border-t border-primary/10 space-y-3">
                 {appliedDiscount ? (
-                  <div className="flex items-center justify-between bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3">
-                    <div className="flex items-center gap-2">
-                      <div className="bg-emerald-500 text-white text-xs font-bold px-2 py-1 rounded">
-                        {appliedDiscount.code}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3">
+                      <div className="flex items-center gap-2">
+                        <div className="bg-emerald-500 text-white text-xs font-bold px-2 py-1 rounded">
+                          {appliedDiscount.code}
+                        </div>
+                        <span className="text-sm font-medium text-emerald-700">-{appliedDiscount.percentage}% applied</span>
                       </div>
-                      <span className="text-sm font-medium text-emerald-700">-{appliedDiscount.percentage}% applied</span>
+                      <Button variant="ghost" size="sm" onClick={handleRemoveDiscount} className="text-muted-foreground hover:text-destructive h-8 px-2">
+                        Remove
+                      </Button>
                     </div>
-                    <Button variant="ghost" size="sm" onClick={handleRemoveDiscount} className="text-muted-foreground hover:text-destructive h-8 px-2">
-                      Remove
-                    </Button>
+                    {appliedDiscount.percentage === 100 && totalPrice > 0 && (
+                      <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm text-amber-800 space-y-2">
+                        <p className="font-medium leading-relaxed">
+                          {selectedPackage === "premium" && appliedDiscount.applicablePackages?.includes("standard") ? (
+                            t("create.payment.freeOfferDiffWarning")
+                              ?.replace("{diff}", String(Math.max(0, pricingRates.premium - pricingRates.standard)))
+                              ?.replace("{currency}", currencyShort)
+                              || `The free offer is valid only for the Standard Package. You will pay for the package difference (${Math.max(0, pricingRates.premium - pricingRates.standard)} ${currencyShort}) and any extra sections.`
+                          ) : (
+                            t("create.payment.freeOfferWarning")
+                              ?.replace("{package}", packageSections[selectedPackage].label)
+                              ?.replace("{limit}", String(limit))
+                              || `The free offer is applied only for the ${packageSections[selectedPackage].label} with ${limit} sections included. You will pay for extra sections.`
+                          )}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="flex items-start gap-2">
@@ -1934,6 +1961,8 @@ function CreateInvitationContent() {
               </div>
             </div>
 
+            {totalPrice > 0 && (
+            <>
             <div className="space-y-4">
               <Label className="text-lg font-medium">{t("create.payment.method")}</Label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -2095,6 +2124,16 @@ function CreateInvitationContent() {
                 </div>
               </div>
             </div>
+            </>
+            )}
+
+            {totalPrice === 0 && (
+              <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center space-y-2">
+                <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
+                <p className="text-lg font-semibold text-emerald-700">{t("create.payment.freeOrder") || "Your order is free!"}</p>
+                <p className="text-sm text-muted-foreground">{t("create.payment.freeOrderDesc") || "No payment is required. Click submit to complete your order."}</p>
+              </div>
+            )}
 
             <div className="space-y-6 pt-4 border-t border-border/50">
               <div className="space-y-2 text-center">
@@ -2136,7 +2175,7 @@ function CreateInvitationContent() {
 
               <Button
                 className="w-full h-12 text-lg rounded-full shadow-md hover:shadow-lg transition-all"
-                disabled={!paymentScreenshot || loading}
+                disabled={(totalPrice > 0 && !paymentScreenshot) || loading}
                 onClick={handlePublish}
               >
                 {loading ? t("create.payment.processing") : t("create.payment.submit")}

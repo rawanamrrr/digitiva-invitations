@@ -361,6 +361,10 @@ export const ZH_FULL: Record<string, string> = {
   "create.payment.reassurance": "付款后，我们的团队成员将与您联系以完成您的邀请函。",
   "create.payment.question": "付款前有疑问？请联系我们：",
   "create.payment.processing": "处理中...",
+  "create.payment.freeOrder": "您的订单是免费的！",
+  "create.payment.freeOrderDesc": "无需支付任何费用。点击提交以完成您的订单。",
+  "create.payment.freeOfferWarning": "免费优惠仅适用于包含 {limit} 个板块的 {package}。您需要支付额外板块的费用。",
+  "create.payment.freeOfferDiffWarning": "免费优惠仅适用于标准版。您需要支付版本差价（{diff} {currency}）以及额外板块的费用。",
   "create.success.title": "已收到付款！",
   "create.success.body":
     "感谢选择 Digitiva，我们正在准备你的邀请函。",

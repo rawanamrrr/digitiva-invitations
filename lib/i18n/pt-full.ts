@@ -361,6 +361,11 @@ export const PT_FULL: Record<string, string> = {
   "create.payment.reassurance": "Um membro da nossa equipa entrará em contacto consigo após o pagamento para finalizar o seu convite.",
   "create.payment.question": "Tem alguma dúvida antes do pagamento? Contacte-nos em:",
   "create.payment.processing": "A processar...",
+  "create.payment.freeOrder": "Seu pedido é grátis!",
+  "create.payment.freeOrderDesc": "Nenhum pagamento é necessário. Clique em enviar para concluir seu pedido.",
+  "create.payment.freeOfferWarning": "A oferta gratuita é aplicada apenas para o {package} com {limit} seções incluídas. Você pagará pelas seções extras.",
+  "create.payment.freeOfferDiffWarning": "A oferta gratuita é válida apenas para o Pacote Padrão. Você pagará a diferença do pacote ({diff} {currency}) e quaisquer seções extras.",
+
   "create.success.title": "Pagamento recebido!",
   "create.success.body":
     "Obrigado por escolher a Digitiva. O seu convite está a ser preparado.",

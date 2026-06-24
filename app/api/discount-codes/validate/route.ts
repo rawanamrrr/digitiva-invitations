@@ -30,11 +30,18 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "This discount code has reached its usage limit" }, { status: 400 })
     }
 
+    const isFreeStandardForPremium =
+      Number(discountCode.percentage) === 100 &&
+      discountCode.applicable_packages &&
+      discountCode.applicable_packages.includes("standard") &&
+      packageName === "premium"
+
     if (
       discountCode.applicable_packages &&
       discountCode.applicable_packages.length > 0 &&
       packageName &&
-      !discountCode.applicable_packages.includes(packageName)
+      !discountCode.applicable_packages.includes(packageName) &&
+      !isFreeStandardForPremium
     ) {
       return NextResponse.json({ error: `This discount code is only valid for: ${discountCode.applicable_packages.join(", ")}` }, { status: 400 })
     }
@@ -42,7 +49,8 @@ export async function GET(req: Request) {
     return NextResponse.json({
       valid: true,
       code: discountCode.code,
-      percentage: Number(discountCode.percentage)
+      percentage: Number(discountCode.percentage),
+      applicablePackages: discountCode.applicable_packages || []
     })
   } catch (e) {
     return NextResponse.json({ error: "Server error" }, { status: 500 })

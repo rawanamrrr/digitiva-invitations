@@ -361,6 +361,10 @@ export const RU_FULL: Record<string, string> = {
   "create.payment.reassurance": "Наш менеджер свяжется с вами после оплаты для завершения работы над приглашением.",
   "create.payment.question": "Есть вопросы перед оплатой? Свяжитесь с нами:",
   "create.payment.processing": "Обработка...",
+  "create.payment.freeOrder": "Ваш заказ бесплатный!",
+  "create.payment.freeOrderDesc": "Оплата не требуется. Нажмите отправить, чтобы завершить заказ.",
+  "create.payment.freeOfferWarning": "Бесплатное предложение распространяется только на {package} с {limit} включенными разделами. Вы будете доплачивать за дополнительные разделы.",
+  "create.payment.freeOfferDiffWarning": "Бесплатное предложение действительно только для стандартного пакета. Вы оплатите разницу в стоимости пакета ({diff} {currency}) и дополнительные разделы.",
   "create.success.title": "Оплата получена!",
   "create.success.body":
     "Спасибо, что выбрали Digitiva. Готовим ваше приглашение.",
